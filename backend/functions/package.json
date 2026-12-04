@@ -16,7 +16,7 @@
     "firebase-functions": "^4.4.1"
   },
   "devDependencies": {
-    "eslint": "^9.0.0",
+    "eslint": "^10.16.0",
     "rimraf": "^5.0.0",
     "typescript": "^5.4.0",
     "typescript-eslint": "^8.0.0"
