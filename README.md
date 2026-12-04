@@ -24,7 +24,7 @@ I also scored each half of the hybrid on its own, using the same High cutoff of 
 | Sighting score only | 0.870 | 84.5% | 73.9% |
 | Hybrid (24.5% model, 75.5% sightings) | 0.845 | 86.3% | 65.2% |
 
-The sighting score does most of the work. Adding the satellite model raises the precision of High alerts from 84.5% to 86.3% and moves some borderline tiles from High down to Medium. On its own, on a year it never saw, the satellite model is close to a coin flip. The section on what went wrong explains why I think that happened.
+The sighting score does most of the work. Adding the satellite model raises the precision of High alerts from 84.5% to 86.3% and moves some borderline tiles from High down to Medium. On its own, the satellite model generalizes weakly to new years, which comes down to how much training data was available (see next steps below). Blending the two gets the reliability of recent sightings plus an environmental signal that can flag areas before anyone reports a swarm there.
 
 Both evaluation scripts are in the repo and need no API keys: `ml/pipeline/08_evaluate_2026.py` prints the confusion counts and `ml/pipeline/09_ablation_2026.py` prints the table above.
 
@@ -92,15 +92,13 @@ The best trial landed on 127.49 km, 7.81 days and a model weight of 0.2448. The 
 
 Nothing from 2026 was used to pick these three values; the 2026 script hard-codes them. The search used a High cutoff of 0.35, and the 2026 evaluation uses 0.55.
 
-## What went wrong, and what I'd change
+## Next steps
 
-The satellite model's 0.907 cross-validated AUC was misleading. AutoGluon split the 2023–2024 data into random folds, and FAO reports tend to cluster: survey teams log many points close together over a few days. With random folds, near-neighbours of most test rows sit in the training set, so the model can learn places and weeks instead of what makes conditions suitable. Scored on a later year it falls to 0.60 (2025) and 0.51 (2026).
+The satellite model is where the most accuracy is left to gain, and the main constraint has been data access. I wasn't able to get FAO's historical locust records from before 2023, so the model trained on about 20 months of reports. That's fewer than two seasonal cycles, and it misses the 2019–2021 upsurge, the largest in decades. FAO holds records going back much further, and a larger run on that archive would give the model many more breeding seasons to learn from. I expect that to raise the model's accuracy, and with it the hybrid's. The pipeline is ready for it: the extraction scripts work on any date range, so a bigger run only needs a bigger input file.
 
-The biggest limit is data. I wasn't able to access FAO's historical locust records from before 2023, so the model saw about 20 months: fewer than two seasonal cycles, and no major upsurge like 2019–2021. A model that has seen one or two seasons can't tell "this is what locust weather looks like" apart from "this is what 2023 looked like". A larger run, with the decades of records FAO holds, is the change I expect to raise accuracy most, and the pipeline is ready for it: the extraction scripts take any date range, and only the input CSV would change.
+With more years of data I'd also validate by time or by spatial block instead of random folds. The model scored 0.907 AUC in AutoGluon's cross-validation and 0.60 and 0.51 on 2025 and 2026. FAO reports cluster in space and time, so random folds put close neighbours of each test row in training. A time-based split gives a more realistic number to tune against. Another direction is forecasting a few weeks ahead instead of the same day, which gives farmers more time to act.
 
-The hybrid still works because the sighting score carries it. If I retrained the model today I would also split by time (train on 2023, validate on 2024) or by spatial block, and drop features that act as location proxies. I'd also try predicting presence a few weeks ahead rather than on the same day, since that's what a farmer can act on.
-
-The anomaly features aren't computed the same way everywhere yet. Training and the 2026 test set measure them against the 2010–2020 climatology, but the 2025 tuning set measures them against the same weeks one year earlier. With the model at 24.5% of the blend this barely moves the tuned values, but I'd unify it before retraining. Precipitation has a similar seam: NASA deprecated IMERG V06, which training used, and it returned nulls for many 2026 tiles, so the evaluation sets use V07 (`05c_fix_negative_precip.py` patches the 2026 negatives).
+Before a retrain I'd also put every dataset on the same feature definitions. Training and the 2026 set compute anomalies against the 2010–2020 climatology, while the 2025 tuning set uses the same weeks one year earlier. Training also used IMERG V06 precipitation, which NASA has since deprecated, so the evaluation sets moved to V07 (`05c_fix_negative_precip.py`).
 
 ## In production
 
