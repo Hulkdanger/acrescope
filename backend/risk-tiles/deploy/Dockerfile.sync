@@ -1,5 +1,5 @@
 # One-shot Firestore → PostGIS sync (Cloud Run Job / Cloud Scheduler)
-FROM node:20-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY sync/package.json sync/package-lock.json ./
 RUN npm ci --omit=dev
