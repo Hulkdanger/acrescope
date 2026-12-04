@@ -1,0 +1,88 @@
+# Martin tile server — vector tiles (MVT) for MapLibre
+# Local: DATABASE_URL=postgres://postgres:postgres@db:5432/gis
+#
+# Cloud Run: keep memory footprint small — 512Mi + multiple workers + large cache
+# often OOMs before the HTTP port opens (misreported as "failed to listen on PORT").
+
+# Must match Cloud Run --port (deploy script uses 3000). Avoid ${PORT} here — some
+# images/env combinations expand oddly; 3000 is fixed in deploy_martin_cloud_run.sh.
+listen_addresses: "0.0.0.0:3000"
+worker_processes: 1
+# Bumped from 64MB → 256MB. Tiles are 1-30KB each; even at the upper end
+# this caches a full continent of zoom 4-7 tiles in memory. Combined with
+# Cloud CDN + Cache-Control (set at the edge — Martin doesn't write the
+# headers itself), repeat tile requests after the first user visit are
+# essentially free server-side. Fits comfortably in the deploy script's
+# 1Gi memory budget.
+cache_size_mb: 256
+
+# CORS scoped to known browser origins. The previous `cors: true` allowed
+# every origin to scrape the tile API. Override at deploy time with the
+# MARTIN_CORS_ORIGINS env var (comma-separated) — the value below is
+# resolved by Martin via shell-style env substitution.
+cors:
+  origins: "${MARTIN_CORS_ORIGINS:-https://swarmify-16a5a.web.app,https://swarmify-16a5a.firebaseapp.com}"
+
+postgres:
+  connection_string: ${DATABASE_URL:-postgres://MISSING_DATABASE_URL@localhost:5432/gis}
+  # Require TLS to Postgres in production. The default still allows the
+  # docker-compose stack (which reaches Postgres on a private bridge network)
+  # to function — set MARTIN_PG_SSLMODE=disable in `.env` only when running
+  # the local compose stack.
+  sslmode: ${MARTIN_PG_SSLMODE:-require}
+  default_srid: 4326
+  pool_size: 5
+  # Skip bounds scan at startup (faster; bounds below are explicit for risk_tiles).
+  auto_bounds: skip
+  auto_publish:
+    tables: false
+    functions: false
+
+  tables:
+    risk_tiles:
+      layer_id: risk_tiles
+      schema: public
+      table: risk_tiles
+      srid: 4326
+      geometry_column: geom
+      # `id` is reserved by PostGIS ST_AsMVT for the numeric feature id. Our
+      # Firestore document id is stored as `doc_id` (TEXT) and published as a
+      # normal MVT property (see 004_rename_id_to_doc_id.sql).
+      id_column: ~
+      minzoom: 5
+      maxzoom: 14
+      bounds: [-180.0, -85.0, 180.0, 85.0]
+      extent: 4096
+      buffer: 64
+      clip_geom: true
+      geometry_type: POLYGON
+      properties:
+        doc_id: text
+        risk_score: float8
+        grid_date: text
+
+    # Low-zoom rollup (~1° cells) populated by sync.js refreshLowZoom().
+    # Indexes are in sql/003_indexes_and_aggregates.sql; SELECT grant in
+    # sql/002_grant_martin.sql. Same `risk_tiles` MVT layer name so the
+    # MapLibre style picks the right source by zoom range without any
+    # client-side branching.
+    risk_tiles_low_zoom:
+      layer_id: risk_tiles
+      schema: public
+      table: risk_tiles_low_zoom
+      srid: 4326
+      geometry_column: geom
+      id_column: ~
+      minzoom: 0
+      maxzoom: 4
+      bounds: [-180.0, -85.0, 180.0, 85.0]
+      extent: 4096
+      buffer: 64
+      clip_geom: true
+      geometry_type: POLYGON
+      properties:
+        doc_id: text
+        risk_score_max: float8
+        risk_score_avg: float8
+        cell_count: int4
+        grid_date: text

@@ -1,0 +1,143 @@
+rules_version = '2';
+// Firestore rules for an account-less app.
+//
+// We deliberately do NOT require `request.auth != null`. Apple App Store
+// review flags forced sign-in on apps that don't need user accounts, and
+// this app has no account concept. Instead, security rests on:
+//
+//   1. **App Check enforcement** (configured per-collection in the Firebase
+//      Console under App Check → Cloud Firestore → Enforce). Any unattested
+//      request is rejected at the transport layer before these rules even
+//      run, which means abuse from curl / bots / scraped API keys is
+//      blocked without a user identity.
+//   2. **Tight shape + size validation** below — every client write must
+//      pass field-level type checks and a payload-size cap so a compromised
+//      App Check token can't be used to flood / corrupt the collection.
+//   3. **Default deny** — any path not explicitly allowed below returns
+//      false. Server-side ingest, FCM fan-out, and admin maintenance go
+//      through Cloud Functions (Admin SDK) which bypass these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------- Helpers --------
+    function isReasonableSize() {
+      // Firestore document hard limit is 1 MiB; cap user-writable docs much
+      // lower so we can't be used to store arbitrary blobs.
+      return request.resource.size() < 8 * 1024;
+    }
+
+    function isLatLon(lat, lon) {
+      return lat is number && lat >= -90 && lat <= 90
+          && lon is number && lon >= -180 && lon <= 180;
+    }
+
+    // -------- Locust observations (server-published) ---------------------
+    // Read-only for clients. All writes flow through the ingest Cloud
+    // Functions (Admin SDK) which are not subject to these rules.
+    match /locustObservations/{document} {
+      allow read:  if true;
+      allow write: if false;
+    }
+
+    // -------- Risk Tiles (Firestore fallback) ----------------------------
+    match /riskTiles/{document} {
+      allow read:  if true;
+      allow write: if false;
+    }
+
+    // -------- Swarm reports ----------------------------------------------
+    // Append-only public stream. Each client can submit a report and read
+    // the published feed; nobody can edit or delete after submission.
+    match /swarm_reports/{document} {
+      allow read:   if true;
+      allow create: if isReasonableSize()
+                    && request.resource.data.keys().size() <= 10
+                    && request.resource.data.Location is latlng
+                    && request.resource.data.get('Title', '') is string
+                    && request.resource.data.get('rawBehaviour', '') is string;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------- Scheduled / pending observations --------------------------
+    // Clients submit reports; nobody (including the submitter) can read
+    // back others' pending entries or modify them. A Cloud Function
+    // promotes Verified=="Approved" rows into locustObservations.
+    //
+    // We require the geo and date fields to look sensible at write time so
+    // the ingest pipeline doesn't have to defend against junk payloads.
+    match /scheduledLocustObservations/{document} {
+      allow create: if isReasonableSize()
+                     && request.resource.data.keys().size() <= 20
+                     && (
+                          // Geo can be expressed either as a top-level
+                          // location GeoPoint (preferred) or as flat
+                          // latitude/longitude numbers.
+                          request.resource.data.location is latlng
+                          || isLatLon(
+                               request.resource.data.get('latitude', 0),
+                               request.resource.data.get('longitude', 0)
+                             )
+                        )
+                     && request.resource.data.get('Country', '') is string
+                     && request.resource.data.get('Maturity', '') is string
+                     && request.resource.data.get('Behaviour', '') is string
+                     && request.resource.data.get('Breeding', '') is string;
+      allow read:   if false; // admin-only via Admin SDK / console
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------- Feedback ---------------------------------------------------
+    // Write-only inbox. Clients can submit, only the team (Admin SDK) can
+    // read.
+    match /feedback/{document} {
+      allow create: if isReasonableSize()
+                    && request.resource.data.keys().size() <= 10
+                    && request.resource.data.get('email', '') is string
+                    && request.resource.data.get('concerns', '') is string
+                    && request.resource.data.get('timestamp', request.time) is timestamp;
+      allow read:   if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------- Push registrations ----------------------------------------
+    // Always managed via the registerPushDevice callable (Admin SDK).
+    // Block direct client writes to this collection so push tokens stay
+    // trustworthy.
+    match /Push_notifications/{document} {
+      allow read:  if false;
+      allow write: if false;
+    }
+
+    // -------- User profile (legacy, currently unused by the app) --------
+    // Schema files reference a `users` collection but no UI reads or writes
+    // it today. Keep it locked down so it can't be abused as a free
+    // key/value store, and revisit when a real account feature ships.
+    match /users/{document} {
+      allow read:  if false;
+      allow write: if false;
+    }
+
+    // -------- Public aggregate metadata ----------------------------------
+    // Server-maintained, read-only aggregates surfaced on the marketing
+    // website: the impact counters (metadata/impactStats) and the live
+    // ticker feed (metadata/liveTicker). Both are written exclusively by
+    // Cloud Functions (Admin SDK). Every other metadata doc (ingestState,
+    // dashboards, internal counters) stays locked by the default-deny rule
+    // below.
+    match /metadata/{document} {
+      allow read:  if document == 'impactStats' || document == 'liveTicker';
+      allow write: if false;
+    }
+
+    // -------- Default deny ----------------------------------------------
+    // Anything else (ingestState, dashboards, internal metadata) is
+    // server-managed only.
+    match /{document=**} {
+      allow read:  if false;
+      allow write: if false;
+    }
+  }
+}

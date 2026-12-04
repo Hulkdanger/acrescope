@@ -1,0 +1,13 @@
+autogluon.tabular
+catboost
+earthengine-api
+global-land-mask
+matplotlib
+numpy
+onnx
+onnxruntime
+pandas
+requests
+scikit-learn
+seaborn
+tqdm

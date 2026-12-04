@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*serviceAccount*.json
+service-account*.json
+*credentials*.json
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+local.properties
+
+# Build output and dependencies
+node_modules/
+build/
+dist/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+Pods/
+.gradle/
+backend/functions/lib/
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.firebase/
+
+# ML artifacts too large for git (regenerate with ml/pipeline/04_train.py)
+ml/AutogluonModels/
+app/firebase/functions/python/*.onnx
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log

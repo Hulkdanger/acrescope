@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "Push_notifications",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "latBucket", "order": "ASCENDING" },
+        { "fieldPath": "lonBucket", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "locustObservations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "RAMSES_Locust_Type", "order": "ASCENDING" },
+        { "fieldPath": "obsDate", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1,0 +1,14 @@
+# Cloud Run / VM: run Martin against Cloud SQL or managed Postgres
+# Build: docker build -f Dockerfile.martin -t risk-martin .
+# Run:  docker run -e DATABASE_URL=postgres://... -p 3000:3000 risk-martin
+
+FROM ghcr.io/maplibre/martin:v0.15.0
+COPY martin/config.yaml /config.yaml
+
+# Drop root: the upstream Martin image runs as root by default. Cloud Run
+# already isolates each container, but defense-in-depth is cheap. UID 65532 is
+# the conventional non-root id used by distroless images and Cloud Run docs.
+USER 65532:65532
+
+EXPOSE 3000
+CMD ["--config", "/config.yaml"]

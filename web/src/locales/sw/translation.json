@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "home": "Nyumbani",
+    "contact": "Mawasiliano"
+  },
+  "home": {
+    "hero_title": "Fuatilia makundi. Okoa mazao yako.",
+    "hero_subtitle": "AcreScope inakuambia wapi makundi ya nzige yameonekana, na wapi yanaweza kuelekea baadaye. Linda maisha yako kwa ufuatiliaji wa wakati halisi na utabiri sahihi wa mazingira.",
+    "live_intelligence_title": "Ujasusi wa Makundi Papo Hapo",
+    "live_intelligence_desc": "Chunguza kuonekana kwa nzige kwa wakati halisi kutoka kwa mtandao wetu wa kimataifa. Ramani yetu inayoingiliana inakusaidia kufuatilia mienendo ya makundi ili uweze kujiandaa kabla hayajafika.",
+    "feature_early_warnings_title": "Maonyo ya Mapema",
+    "feature_early_warnings_desc": "Pata arifa wakati kundi linaripotiwa karibu na mashamba yako. Kaa hatua moja mbele ya vitisho vinavyoweza kutokea.",
+    "feature_data_forecasts_title": "Utabiri Unaotokana na Data",
+    "feature_data_forecasts_desc": "Mfano wetu wa hatari unachanganya kuonekana kwa makundi na data muhimu za mazingira kama vile mvua, unyevu wa udongo, uoto, na joto.",
+    "feature_community_title": "Inaendeshwa na Jamii",
+    "feature_community_desc": "Changia katika mtandao wa maonyo ya mapema. Vinjari taarifa zililoripotiwa na wakulima wengine, na uongeze yako unapoonan kundi."
+  },
+  "contact": {
+    "title": "Wasiliana Nasi",
+    "subtitle": "Je, una maswali, maoni, au unahitaji msaada? Tungependa kusikia kutoka kwako.",
+    "email": "Barua pepe: AcreScopeApp@gmail.com",
+    "founder_title": "Mwanzilishi, AcreScope",
+    "founder_bio": "[Wasifu wa mwanzilishi utaongezwa hapa. Nafasi hii imetengwa kwa maelezo mafupi kuhusu dhamira ya mwanzilishi, uzoefu, na hadithi nyuma ya kuunda AcreScope kusaidia wakulima ulimwenguni kote kulinda mazao yao.]"
+  }
+}

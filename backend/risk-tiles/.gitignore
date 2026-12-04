@@ -1,0 +1,5 @@
+.env
+deploy/cloudsql.env
+deploy/gcp.env
+sync/node_modules/
+*.log

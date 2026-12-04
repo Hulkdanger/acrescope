@@ -1,0 +1,254 @@
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  background: var(--forest-deep);
+  color: var(--cream);
+  overflow: hidden;
+  padding-top: 7rem;
+  padding-bottom: 4rem;
+}
+
+/* layered atmosphere — flat low-opacity photo, dot texture, grain (no gradients) */
+.hero-photo {
+  position: absolute;
+  inset: -10% 0;
+  background-size: cover;
+  background-position: center 35%;
+  opacity: 0.2;
+  filter: grayscale(0.35) brightness(0.62) contrast(1.05);
+  will-change: transform;
+}
+.hero-dots {
+  position: absolute;
+  inset: 0;
+  --dot: rgba(244, 241, 232, 0.07);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.hero-scrim {
+  /* a single flat ink wash to seat the type — solid color, not a gradient */
+  position: absolute;
+  inset: 0;
+  background: var(--forest-deep);
+  opacity: 0.45;
+}
+
+/* live sighting markers (rendered inside the monitor map) */
+.hero-marker {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hero-marker::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  animation: ping 2.8s var(--ease) infinite;
+}
+.hero-marker.red { color: var(--red); background: var(--red); }
+.hero-marker.amber { color: var(--amber); background: var(--amber); }
+.hero-marker.green { color: var(--green-bright); background: var(--green-bright); }
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.hero-copy { max-width: 38rem; min-width: 0; }
+.hero .kicker { color: var(--green-bright); margin-bottom: 1.8rem; }
+
+.hero h1 {
+  margin-bottom: 1.6rem;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--green-bright);
+}
+
+.hero-lead {
+  font-size: clamp(1.05rem, 1.4vw, 1.28rem);
+  color: var(--cream-muted);
+  max-width: 34rem;
+  margin-bottom: 2.4rem;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.2rem;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--cream-muted);
+}
+.hero-meta strong { color: var(--cream); font-weight: 600; }
+.hero-meta .sep { width: 1px; height: 1.1rem; background: var(--hair-dark); }
+.hero-meta .ref { color: var(--green-bright); font-size: 0.72em; vertical-align: super; line-height: 0; margin-left: 1px; }
+
+/* ---- live monitor card ---- */
+.monitor {
+  position: relative;
+  min-width: 0;
+  background: var(--forest-deep-2);
+  border: 1px solid var(--hair-dark);
+  border-radius: 6px;
+  padding: 1.4rem;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+.monitor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.monitor-head .label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cream-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.monitor-head .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--cream-faint);
+}
+
+.monitor-map {
+  position: relative;
+  height: 188px;
+  border-radius: 4px;
+  background-color: #0a0f0b;
+  border: 1px solid var(--hair-dark);
+  overflow: hidden;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+  /* fake, static, on-theme map: green highlands + arid amber belt,
+     a lat/long graticule, and a fine survey-dot texture */
+  background-image:
+    radial-gradient(130px 96px at 26% 38%, rgba(122, 168, 92, 0.20), transparent 68%),
+    radial-gradient(160px 120px at 68% 64%, rgba(96, 148, 74, 0.15), transparent 70%),
+    radial-gradient(110px 84px at 84% 28%, rgba(196, 150, 78, 0.13), transparent 68%),
+    radial-gradient(96px 74px at 44% 82%, rgba(196, 150, 78, 0.10), transparent 70%),
+    linear-gradient(rgba(244, 241, 232, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 241, 232, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(244, 241, 232, 0.06) 1px, transparent 1px);
+  background-size:
+    auto, auto, auto, auto,
+    38px 38px,
+    38px 38px,
+    18px 18px;
+}
+.monitor-map .hero-marker { width: 9px; height: 9px; }
+
+.monitor-rows {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.monitor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--hair-dark);
+  border-radius: 4px;
+}
+.monitor-row .k {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream-faint);
+}
+.monitor-row .v {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.monitor-row .v b { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; }
+.monitor-row .v span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--cream-muted); }
+
+.risk-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+}
+.risk-pill.low { color: var(--green-bright); }
+
+.scroll-cue {
+  position: absolute;
+  bottom: 1.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cream-faint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.scroll-cue .line {
+  width: 1px;
+  height: 34px;
+  background: var(--hair-dark);
+  position: relative;
+  overflow: hidden;
+}
+.scroll-cue .line::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: var(--green-bright);
+  animation: cue 2.2s var(--ease) infinite;
+}
+@keyframes cue {
+  0% { top: -50%; }
+  100% { top: 100%; }
+}
+
+@media (max-width: 920px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .monitor { max-width: 100%; }
+  .scroll-cue { display: none; }
+}

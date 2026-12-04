@@ -1,0 +1,15 @@
+# One-shot Firestore → PostGIS sync (Cloud Run Job / Cloud Scheduler)
+FROM node:20-alpine
+WORKDIR /app
+COPY sync/package.json sync/package-lock.json ./
+RUN npm ci --omit=dev
+COPY sync/sync.js ./
+
+# `node:*-alpine` ships a built-in non-root `node` user. Switch to it so the
+# job can't write outside its own directory or load privileged kernel
+# features even if a dependency is compromised.
+RUN chown -R node:node /app
+USER node
+
+ENV NODE_ENV=production
+CMD ["node", "sync.js"]

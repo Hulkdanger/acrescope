@@ -1,0 +1,333 @@
+/* ===========================================================================
+   AcreScope — design system
+   Editorial / agri-science. Flat color, hairline rules, no gradients.
+   Display: Fraunces · Body: Hanken Grotesk · Data: IBM Plex Mono
+   =========================================================================== */
+
+:root {
+  /* Surfaces */
+  --paper: #f4f1e8;          /* warm cream — primary light surface */
+  --paper-2: #ece7d8;        /* deeper cream — alternating blocks */
+  --paper-3: #e4decd;        /* card insets on cream */
+  --forest-deep: #0f1711;    /* near-black forest — dark sections */
+  --forest-deep-2: #16211a;  /* raised panel on dark */
+
+  /* Ink + brand */
+  --ink: #15201a;            /* primary text on cream */
+  --forest: #2f5e3a;         /* deep brand green */
+  --green: #4f9a52;          /* accent green (legible on dark + light) */
+  --green-bright: #6bbf67;   /* highlight green on dark */
+  --sage: #5e6b60;           /* muted text on cream */
+
+  /* Lines */
+  --hair: #d7cfbd;           /* hairline on cream */
+  --hair-strong: #c7bda6;
+  --hair-dark: rgba(244, 241, 232, 0.14);  /* hairline on dark */
+
+  /* On-dark text */
+  --cream: #f4f1e8;
+  --cream-muted: rgba(244, 241, 232, 0.62);
+  --cream-faint: rgba(244, 241, 232, 0.34);
+
+  /* Signal */
+  --red: #c2452d;
+  --amber: #cf9438;
+
+  /* Type */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
+
+  /* Rhythm */
+  --container: 1240px;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --section-y: clamp(5rem, 12vw, 9rem);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--forest);
+  color: var(--paper);
+}
+
+/* ---------------------------------------------------------------- Typography */
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+  font-optical-sizing: auto;
+}
+
+.display-xl {
+  font-size: clamp(2.9rem, 7.5vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.display-lg {
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.display-md {
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+}
+
+.lead {
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.55;
+  color: var(--sage);
+  max-width: 46ch;
+}
+
+/* Mono eyebrow / kicker */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--forest);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.kicker::before {
+  content: '';
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.kicker--center::before { display: none; }
+
+.serif-accent { font-family: var(--font-display); font-style: italic; }
+
+/* ------------------------------------------------------------------ Layout */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-y);
+  position: relative;
+}
+
+.section--dark {
+  background: var(--forest-deep);
+  color: var(--cream);
+}
+
+.section--alt { background: var(--paper-2); }
+
+.section-head {
+  max-width: 720px;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.section-head--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-head .kicker { margin-bottom: 1.4rem; }
+
+.section-head h2 { margin-bottom: 1.2rem; }
+
+.hairline {
+  height: 1px;
+  background: var(--hair);
+  border: 0;
+  width: 100%;
+}
+
+.section--dark .hairline { background: var(--hair-dark); }
+.section--dark .kicker { color: var(--green-bright); }
+.section--dark .lead { color: var(--cream-muted); }
+
+/* ------------------------------------------------------------------ Buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.6rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease),
+    border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.btn-primary {
+  background: var(--forest);
+  color: var(--paper);
+}
+.btn-primary:hover { background: var(--ink); transform: translateY(-2px); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--hair-strong);
+}
+.btn-ghost:hover { border-color: var(--ink); }
+
+.section--dark .btn-primary { background: var(--green); color: var(--forest-deep); }
+.section--dark .btn-primary:hover { background: var(--green-bright); }
+.section--dark .btn-ghost { color: var(--cream); border-color: var(--hair-dark); }
+.section--dark .btn-ghost:hover { border-color: var(--cream); }
+
+/* App store badges */
+.store-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.store-badge img {
+  height: 50px;
+  width: auto;
+  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+.store-badge:not(.disabled):hover img { transform: translateY(-3px); }
+.store-badge.disabled { position: relative; cursor: default; }
+.store-badge.disabled img { opacity: 0.42; }
+.store-badge.disabled::after {
+  content: 'Soon';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--amber);
+  color: var(--forest-deep);
+  padding: 2px 7px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------- Small parts */
+
+/* mono data chip */
+.data-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  color: var(--sage);
+  background: var(--paper);
+}
+.section--dark .data-chip {
+  border-color: var(--hair-dark);
+  color: var(--cream-muted);
+  background: var(--forest-deep-2);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green-bright);
+  position: relative;
+  flex-shrink: 0;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--green-bright);
+  animation: ping 2.2s var(--ease) infinite;
+}
+@keyframes ping {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  80%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* grain + dot overlays (no gradients — SVG textures) */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dotgrid {
+  background-image: radial-gradient(var(--dot, rgba(244,241,232,0.10)) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ----------------------------------------------------------- Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* RTL: keep mono eyebrow rule on the correct side */
+[dir='rtl'] .kicker::before { transform: scaleX(-1); }

@@ -1,0 +1,95 @@
+.location-picker-container {
+  position: relative;
+  width: 100%;
+  z-index: 10;
+}
+
+.location-picker-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--hair-strong);
+  border-radius: 3px;
+  padding: 0.35rem 0.5rem;
+  transition: border-color 0.25s var(--ease);
+}
+.location-picker-input-wrapper:focus-within { border-color: var(--forest); }
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--sage);
+  margin: 0 0.6rem;
+  flex-shrink: 0;
+}
+
+.location-picker-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 1rem;
+  font-family: var(--font-body);
+  padding: 0.55rem 0;
+  outline: none;
+  min-width: 0;
+}
+.location-picker-input::placeholder { color: var(--sage); }
+
+.my-location-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 2px;
+  color: var(--forest);
+  transition: background-color 0.2s var(--ease);
+  flex-shrink: 0;
+}
+.my-location-btn:hover { background: var(--paper-2); }
+.my-location-btn.loading { animation: lp-pulse 1.5s infinite; opacity: 0.7; }
+
+.location-dropdown {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  right: 0;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  box-shadow: 0 18px 44px -16px rgba(15, 23, 17, 0.28);
+  overflow: hidden;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.location-dropdown-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--hair);
+  transition: background-color 0.18s var(--ease);
+}
+.location-dropdown-item:last-child { border-bottom: none; }
+.location-dropdown-item:hover { background: var(--paper-2); }
+
+.location-dropdown-item-name { color: var(--ink); font-weight: 500; font-size: 0.95rem; }
+.location-dropdown-item-sub {
+  color: var(--sage);
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes lp-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}

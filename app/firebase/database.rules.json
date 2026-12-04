@@ -1,0 +1,7 @@
+{
+  "//": "Default-deny Realtime Database rules. The app uses Firestore, not RTDB; if RTDB is ever enabled in this project, every read/write must be performed via the Admin SDK in a Cloud Function.",
+  "rules": {
+    ".read": false,
+    ".write": false
+  }
+}

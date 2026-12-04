@@ -1,0 +1,27 @@
+// Cloud Storage rules for AcreScope.
+//
+// The app has no user accounts; client integrity is enforced via Firebase
+// App Check (see firebase_app_check usage in the Flutter app). We allow the
+// community sighting feature to upload a single compressed image per report
+// under `sighting_photos/{installId}/...`, and we keep everything else
+// default-deny. Sighting photos are publicly readable because they are shown
+// on shared, community-visible sighting cards.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Community sighting photos: write is constrained to images under 5 MB.
+    // App Check enforcement is configured at the bucket/service level.
+    match /sighting_photos/{installId}/{fileName} {
+      allow read: if true;
+      allow create: if request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+      // No client updates or deletes; cleanup happens server-side (Admin SDK).
+      allow update, delete: if false;
+    }
+
+    // Everything else stays locked down.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
