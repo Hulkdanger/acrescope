@@ -66,7 +66,7 @@ All features are pulled through Google Earth Engine. The extraction scripts send
 
 ### Training
 
-The training set is 40,074 FAO RAMSES field reports from January 2023 to August 2024: 16,439 where survey teams found locusts and 23,635 where they looked and found none. I used real "absent" reports as negatives because I think random desert points would be too easy: survey teams mostly go to places that already look like locust habitat.
+The training set is 40,074 FAO RAMSES field reports from January 2023 to August 2024. I couldn't get access to FAO's older archive, so that's the whole window: 16,439 where survey teams found locusts and 23,635 where they looked and found none. I used real "absent" reports as negatives because I think random desert points would be too easy: survey teams mostly go to places that already look like locust habitat.
 
 `ml/pipeline/04_train.py` trains with AutoGluon (`best_quality` preset, ROC AUC metric). The winner was an 8-fold bagged CatBoost model with a cross-validated AUC of 0.907.
 
@@ -96,7 +96,9 @@ Nothing from 2026 was used to pick these three values; the 2026 script hard-code
 
 The satellite model's 0.907 cross-validated AUC was misleading. AutoGluon split the 2023–2024 data into random folds, and FAO reports tend to cluster: survey teams log many points close together over a few days. With random folds, near-neighbours of most test rows sit in the training set, so the model can learn places and weeks instead of what makes conditions suitable. Scored on a later year it falls to 0.60 (2025) and 0.51 (2026).
 
-The hybrid still works because the sighting score carries it. If I retrained the model today I would split by time (train on 2023, validate on 2024) or by spatial block, and drop features that act as location proxies. I'd also try predicting presence a few weeks ahead rather than on the same day, since that's what a farmer can act on.
+The biggest limit is data. I wasn't able to access FAO's historical locust records from before 2023, so the model saw about 20 months: fewer than two seasonal cycles, and no major upsurge like 2019–2021. A model that has seen one or two seasons can't tell "this is what locust weather looks like" apart from "this is what 2023 looked like". A larger run, with the decades of records FAO holds, is the change I expect to raise accuracy most, and the pipeline is ready for it: the extraction scripts take any date range, and only the input CSV would change.
+
+The hybrid still works because the sighting score carries it. If I retrained the model today I would also split by time (train on 2023, validate on 2024) or by spatial block, and drop features that act as location proxies. I'd also try predicting presence a few weeks ahead rather than on the same day, since that's what a farmer can act on.
 
 The anomaly features aren't computed the same way everywhere yet. Training and the 2026 test set measure them against the 2010–2020 climatology, but the 2025 tuning set measures them against the same weeks one year earlier. With the model at 24.5% of the blend this barely moves the tuned values, but I'd unify it before retraining. Precipitation has a similar seam: NASA deprecated IMERG V06, which training used, and it returned nulls for many 2026 tiles, so the evaluation sets use V07 (`05c_fix_negative_precip.py` patches the 2026 negatives).
 
