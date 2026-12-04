@@ -2,7 +2,7 @@
 # Build: docker build -f Dockerfile.martin -t risk-martin .
 # Run:  docker run -e DATABASE_URL=postgres://... -p 3000:3000 risk-martin
 
-FROM ghcr.io/maplibre/martin:v0.15.0
+FROM ghcr.io/maplibre/martin:2.0.0
 COPY martin/config.yaml /config.yaml
 
 # Drop root: the upstream Martin image runs as root by default. Cloud Run
