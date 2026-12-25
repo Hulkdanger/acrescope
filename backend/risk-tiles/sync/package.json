@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "dotenv": "^16.4.5",
-    "firebase-admin": "^12.6.0",
+    "firebase-admin": "^14.7.0",
     "pg": "^8.13.1"
   }
 }
